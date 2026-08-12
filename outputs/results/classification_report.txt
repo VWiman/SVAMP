@@ -1,0 +1,11 @@
+CLASSIFICATION REPORT
+=====================
+
+              precision    recall  f1-score   support
+
+      edible     0.9290    0.9600    0.9443       150
+   poisonous     0.9528    0.9167    0.9344       132
+
+    accuracy                         0.9397       282
+   macro avg     0.9409    0.9383    0.9393       282
+weighted avg     0.9401    0.9397    0.9396       282

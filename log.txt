@@ -1,0 +1,11 @@
+1. Valde dataset
+
+https://www.kaggle.com/datasets/benedictusjason/edible-and-poisonous-mushroom-classification?resource=download
+
+2. Skrev kod
+
+3. Manuell förarbetning av bilderna
+
+3.1 Körde ett skript som konverterade alla bilderna till JPEG. Den beskärde även bilder med en transparent bakgrund och gav den en enfärgad bakgrund.
+
+3.2 Ändrade storleken på bilderna i datasetet med bibehållet bildförhållande. Den längsta sidan är högst 800 pixlar.

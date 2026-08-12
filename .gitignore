@@ -1,0 +1,12 @@
+# Träningsdata
+dataset/
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Icon?
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
