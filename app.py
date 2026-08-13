@@ -271,13 +271,18 @@ x = base_model(x, training=False)
 # ============================================================
 
 x = GlobalAveragePooling2D(name="global_average_pooling")(x)
-x = Dense(128, activation="relu", name="classifier_dense")(x)
-x = BatchNormalization(name="classifier_batch_norm")(x)
-x = Dropout(0.2, name="classifier_dropout")(x)
+
+x = Dense(128, activation="relu", name="classifier_dense_1")(x)
+x = BatchNormalization(name="classifier_batch_norm_1")(x)
+x = Dropout(0.35, name="classifier_dropout_1")(x)
+
+x = Dense(64, activation="relu", name="classifier_dense_2")(x)
+x = BatchNormalization(name="classifier_batch_norm_2")(x)
+x = Dropout(0.25, name="classifier_dropout_2")(x)
+
 output = Dense(1, activation="sigmoid", name="prediction")(x)
 
 model = Model(inputs=inputs, outputs=output, name="mushroom_classifier")
-
 
 # ============================================================
 # FAS 1: Träna endast klassificeringsdelen
@@ -296,7 +301,7 @@ model.compile(
 )
 
 early_stop_head = EarlyStopping(
-    monitor="val_loss", patience=5, restore_best_weights=True, verbose=1
+    monitor="val_loss", patience=10, restore_best_weights=True, verbose=1
 )
 
 model.summary()
@@ -353,7 +358,7 @@ model.compile(
 )
 
 early_stop_fine_tune = EarlyStopping(
-    monitor="val_loss", patience=5, restore_best_weights=True, verbose=1
+    monitor="val_loss", patience=10, restore_best_weights=True, verbose=1
 )
 
 history_fine_tune = model.fit(

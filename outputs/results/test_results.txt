@@ -1,0 +1,9 @@
+TESTRESULTAT
+===========
+
+Test accuracy: 85.15%
+Test loss: 0.3560
+
+Klassificering:
+output < 0.5 = predicted edible
+output >= 0.5 = predicted poisonous

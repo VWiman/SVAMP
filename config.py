@@ -81,7 +81,7 @@ PREDICTION_THRESHOLD = 0.5
 # ============================================================
 
 # Fas 1: Träna endast klassificeringsdelen
-HEAD_EPOCHS = 10
+HEAD_EPOCHS = 20
 HEAD_LEARNING_RATE = 1e-3
 
 # Fas 2: Fine-tuna de sista lagren i ResNet50V2
