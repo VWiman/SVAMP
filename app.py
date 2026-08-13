@@ -43,6 +43,10 @@ from config import (
     CONFUSION_MATRIX_PATH,
     TEST_RESULTS_PATH,
     CLASSIFICATION_REPORT_PATH,
+    EDA_BEFORE_DIR,
+    EDA_AFTER_DIR,
+    SOURCE_DATASET_SPLITS,
+    CLEANED_DATASET_SPLITS,
     CLASS_NAMES,
     PREDICTION_THRESHOLD,
     HEAD_EPOCHS,
@@ -51,11 +55,32 @@ from config import (
     FINE_TUNE_LAYERS,
     FINE_TUNE_LEARNING_RATE,
 )
+from eda import generate_eda
+from preprocessing import prepare_clean_dataset
 
 
 # Skapa mapparna om de inte redan finns
 os.makedirs(RESULTS_DIR, exist_ok=True)
 os.makedirs(MODEL_DIR, exist_ok=True)
+
+
+# ============================================================
+# EDA och datarensning
+# ============================================================
+
+generate_eda(
+    SOURCE_DATASET_SPLITS,
+    EDA_BEFORE_DIR,
+    "Före datarensning",
+)
+
+prepare_clean_dataset()
+
+generate_eda(
+    CLEANED_DATASET_SPLITS,
+    EDA_AFTER_DIR,
+    "Efter datarensning",
+)
 
 # För bättre reproducerbarhet
 tf.keras.utils.set_random_seed(SEED)
@@ -615,3 +640,7 @@ print(f"  {LOSS_PLOT_PATH}")
 print(f"  {CONFUSION_MATRIX_PATH}")
 print(f"  {TEST_RESULTS_PATH}")
 print(f"  {CLASSIFICATION_REPORT_PATH}")
+
+print("\nEDA:")
+print(f"  {EDA_BEFORE_DIR}")
+print(f"  {EDA_AFTER_DIR}")

@@ -1,5 +1,6 @@
 # Träningsdata
 dataset/
+dataset_cleaned/
 
 # Python
 __pycache__/

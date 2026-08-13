@@ -14,11 +14,30 @@ BATCH_SIZE = 6
 # Dataset
 # ============================================================
 
-DATASET_DIR = "./dataset"
-TRAIN_DIR = os.path.join(DATASET_DIR, "train")
-VAL_DIR = os.path.join(DATASET_DIR, "val")
-TEST_DIR = os.path.join(DATASET_DIR, "test")
+SOURCE_DATASET_DIR = "./dataset"
+CLEANED_DATASET_DIR = "./dataset_cleaned"
 
+SOURCE_TRAIN_DIR = os.path.join(SOURCE_DATASET_DIR, "train")
+SOURCE_VAL_DIR = os.path.join(SOURCE_DATASET_DIR, "val")
+SOURCE_TEST_DIR = os.path.join(SOURCE_DATASET_DIR, "test")
+
+TRAIN_DIR = os.path.join(CLEANED_DATASET_DIR, "train")
+VAL_DIR = os.path.join(CLEANED_DATASET_DIR, "val")
+TEST_DIR = os.path.join(CLEANED_DATASET_DIR, "test")
+
+SOURCE_DATASET_SPLITS = {
+    "Träning": SOURCE_TRAIN_DIR,
+    "Validering": SOURCE_VAL_DIR,
+    "Test": SOURCE_TEST_DIR,
+}
+
+CLEANED_DATASET_SPLITS = {
+    "Träning": TRAIN_DIR,
+    "Validering": VAL_DIR,
+    "Test": TEST_DIR,
+}
+
+DATASET_SPLIT_NAMES = ("train", "val", "test")
 VALID_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".gif")
 
 
@@ -30,6 +49,8 @@ OUTPUT_DIR = "./outputs"
 RESULTS_DIR = os.path.join(OUTPUT_DIR, "results")
 MODEL_DIR = os.path.join(OUTPUT_DIR, "model")
 EDA_DIR = os.path.join(OUTPUT_DIR, "eda")
+EDA_BEFORE_DIR = os.path.join(EDA_DIR, "before_cleaning")
+EDA_AFTER_DIR = os.path.join(EDA_DIR, "after_cleaning")
 
 MODEL_PATH = os.path.join(MODEL_DIR, "mushroom_classifier.keras")
 ACCURACY_PLOT_PATH = os.path.join(RESULTS_DIR, "training_accuracy.png")
@@ -46,11 +67,6 @@ MISCLASSIFIED_IMAGES_PATH = os.path.join(
 ADVANCED_RESULTS_PATH = os.path.join(
     RESULTS_DIR, "advanced_results.txt"
 )
-
-EXAMPLE_IMAGES_PATH = os.path.join(EDA_DIR, "example_images.png")
-DATASET_STATISTICS_PATH = os.path.join(EDA_DIR, "dataset_statistics.png")
-PIXEL_MEANS_PATH = os.path.join(EDA_DIR, "class_pixel_means.png")
-
 
 # ============================================================
 # Klasser
