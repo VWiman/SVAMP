@@ -7,9 +7,7 @@ from config import (
     SEED,
     IMAGE_SIZE,
     VALID_EXTENSIONS,
-    EDA_BEFORE_DIR,
-    EDA_AFTER_DIR,
-    SOURCE_DATASET_SPLITS,
+    EDA_DIR,
     CLEANED_DATASET_SPLITS,
     CLASS_NAMES,
     EXAMPLES_PER_CLASS,
@@ -78,7 +76,11 @@ def collect_dataset_images(dataset_splits):
 # Generera EDA
 # ============================================================
 
-def generate_eda(dataset_splits, output_dir, stage_label):
+def generate_eda(
+    dataset_splits=CLEANED_DATASET_SPLITS,
+    output_dir=EDA_DIR,
+):
+    stage_label = "Efter datarensning"
     os.makedirs(output_dir, exist_ok=True)
 
     example_images_path = os.path.join(
@@ -234,25 +236,15 @@ def generate_eda(dataset_splits, output_dir, stage_label):
 # ============================================================
 
 if __name__ == "__main__":
-    generate_eda(
-        SOURCE_DATASET_SPLITS,
-        EDA_BEFORE_DIR,
-        "Före datarensning",
-    )
-
     cleaned_dataset_exists = all(
         os.path.isdir(split_dir)
         for split_dir in CLEANED_DATASET_SPLITS.values()
     )
 
-    if cleaned_dataset_exists:
-        generate_eda(
-            CLEANED_DATASET_SPLITS,
-            EDA_AFTER_DIR,
-            "Efter datarensning",
+    if not cleaned_dataset_exists:
+        raise FileNotFoundError(
+            "Det rensade datasetet saknas. Kör preprocessing.py "
+            "eller app.py innan EDA genereras."
         )
-    else:
-        print(
-            "\nEDA efter datarensning hoppades över eftersom "
-            "dataset_cleaned saknas."
-        )
+
+    generate_eda()

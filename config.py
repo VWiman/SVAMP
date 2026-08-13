@@ -17,19 +17,16 @@ BATCH_SIZE = 6
 SOURCE_DATASET_DIR = "./dataset"
 CLEANED_DATASET_DIR = "./dataset_cleaned"
 
-SOURCE_TRAIN_DIR = os.path.join(SOURCE_DATASET_DIR, "train")
-SOURCE_VAL_DIR = os.path.join(SOURCE_DATASET_DIR, "val")
-SOURCE_TEST_DIR = os.path.join(SOURCE_DATASET_DIR, "test")
+SOURCE_CLASS_MAPPING = {
+    "edible": "edible",
+    "poisonous": "poisonous",
+    "deadly": "poisonous",
+}
+EXCLUDED_SOURCE_CLASSES = ("conditionally_edible",)
 
 TRAIN_DIR = os.path.join(CLEANED_DATASET_DIR, "train")
 VAL_DIR = os.path.join(CLEANED_DATASET_DIR, "val")
 TEST_DIR = os.path.join(CLEANED_DATASET_DIR, "test")
-
-SOURCE_DATASET_SPLITS = {
-    "Träning": SOURCE_TRAIN_DIR,
-    "Validering": SOURCE_VAL_DIR,
-    "Test": SOURCE_TEST_DIR,
-}
 
 CLEANED_DATASET_SPLITS = {
     "Träning": TRAIN_DIR,
@@ -49,8 +46,6 @@ OUTPUT_DIR = "./outputs"
 RESULTS_DIR = os.path.join(OUTPUT_DIR, "results")
 MODEL_DIR = os.path.join(OUTPUT_DIR, "model")
 EDA_DIR = os.path.join(OUTPUT_DIR, "eda")
-EDA_BEFORE_DIR = os.path.join(EDA_DIR, "before_cleaning")
-EDA_AFTER_DIR = os.path.join(EDA_DIR, "after_cleaning")
 
 MODEL_PATH = os.path.join(MODEL_DIR, "mushroom_classifier.keras")
 ACCURACY_PLOT_PATH = os.path.join(RESULTS_DIR, "training_accuracy.png")

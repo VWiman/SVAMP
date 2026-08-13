@@ -8,6 +8,8 @@ from config import (
     SEED,
     SOURCE_DATASET_DIR,
     CLEANED_DATASET_DIR,
+    SOURCE_CLASS_MAPPING,
+    EXCLUDED_SOURCE_CLASSES,
     DATASET_SPLIT_NAMES,
     VALID_EXTENSIONS,
     CLASS_NAMES,
@@ -39,30 +41,50 @@ def calculate_file_hash(file_path):
     return file_hash.hexdigest()
 
 
-def collect_image_groups(dataset_dir):
-    image_groups = {}
+def cleaned_filename(image):
+    file_extension = os.path.splitext(image["path"])[1].lower()
+    return f"{image['hash']}{file_extension}"
 
-    for split_name in DATASET_SPLIT_NAMES:
-        for class_name in CLASS_NAMES:
-            class_directory = os.path.join(
-                dataset_dir, split_name, class_name
+
+def collect_source_images(dataset_dir):
+    image_groups = {}
+    source_counts = {}
+    excluded_counts = {}
+
+    for source_class, target_class in SOURCE_CLASS_MAPPING.items():
+        class_directory = os.path.join(dataset_dir, source_class)
+
+        if not os.path.isdir(class_directory):
+            raise FileNotFoundError(
+                f"Datasetmappen saknas: {class_directory}"
             )
 
-            if not os.path.isdir(class_directory):
-                raise FileNotFoundError(
-                    f"Datasetmappen saknas: {class_directory}"
-                )
+        image_paths = find_images(class_directory)
+        source_counts[source_class] = len(image_paths)
 
-            for image_path in find_images(class_directory):
-                image_hash = calculate_file_hash(image_path)
-                image_groups.setdefault(image_hash, []).append(
-                    {
-                        "path": image_path,
-                        "class_name": class_name,
-                    }
-                )
+        for image_path in image_paths:
+            image_hash = calculate_file_hash(image_path)
+            image_groups.setdefault(image_hash, []).append(
+                {
+                    "path": image_path,
+                    "hash": image_hash,
+                    "class_name": target_class,
+                }
+            )
 
-    return image_groups
+    for source_class in EXCLUDED_SOURCE_CLASSES:
+        class_directory = os.path.join(dataset_dir, source_class)
+
+        if not os.path.isdir(class_directory):
+            raise FileNotFoundError(
+                f"Datasetmappen saknas: {class_directory}"
+            )
+
+        excluded_counts[source_class] = len(
+            find_images(class_directory)
+        )
+
+    return image_groups, source_counts, excluded_counts
 
 
 def split_unique_images(unique_images_by_class):
@@ -106,7 +128,7 @@ def copy_cleaned_dataset(split_images, target_dir):
             for image in split_images[split_name][class_name]:
                 destination_path = os.path.join(
                     class_directory,
-                    os.path.basename(image["path"]),
+                    cleaned_filename(image),
                 )
 
                 if os.path.exists(destination_path):
@@ -150,6 +172,15 @@ def validate_cleaned_dataset(target_dir, split_images):
 
             for image_path in image_paths:
                 image_hash = calculate_file_hash(image_path)
+                filename_hash = os.path.splitext(
+                    os.path.basename(image_path)
+                )[0]
+
+                if filename_hash != image_hash:
+                    raise ValueError(
+                        "Filnamnet i det rensade datasetet matchar "
+                        "inte bildens SHA-256-värde."
+                    )
 
                 if image_hash in found_hashes:
                     raise ValueError(
@@ -205,6 +236,13 @@ def prepare_clean_dataset(
             "måste ha olika sökvägar."
         )
 
+    configured_classes = set(SOURCE_CLASS_MAPPING.values())
+
+    if configured_classes != set(CLASS_NAMES):
+        raise ValueError(
+            "Källklassernas mappning matchar inte modellens klasser."
+        )
+
     print(
         "\n========================================\n"
         "DATARENSNING\n"
@@ -212,9 +250,13 @@ def prepare_clean_dataset(
     )
     print("\nSöker efter identiska bilder...")
 
-    image_groups = collect_image_groups(source_dir)
-    total_images = sum(len(group) for group in image_groups.values())
-    duplicate_files = total_images - len(image_groups)
+    image_groups, source_counts, excluded_counts = (
+        collect_source_images(source_dir)
+    )
+    included_images = sum(source_counts.values())
+    excluded_images = sum(excluded_counts.values())
+    total_images = included_images + excluded_images
+    duplicate_files = included_images - len(image_groups)
 
     conflicting_groups = {
         image_hash: group
@@ -237,6 +279,7 @@ def prepare_clean_dataset(
 
     split_images = split_unique_images(unique_images_by_class)
     target_parent = os.path.dirname(os.path.abspath(target_dir))
+    os.makedirs(target_parent, exist_ok=True)
     temporary_dir = tempfile.mkdtemp(
         prefix=".dataset_cleaned_",
         dir=target_parent,
@@ -258,14 +301,25 @@ def prepare_clean_dataset(
     )
     cleaned_total = sum(final_counts.values())
 
+    print("\nKällklasser:")
+
+    for source_class, count in source_counts.items():
+        target_class = SOURCE_CLASS_MAPPING[source_class]
+        print(f"  {source_class}: {count} -> {target_class}")
+
+    for source_class, count in excluded_counts.items():
+        print(f"  {source_class}: {count} -> exkluderad")
+
     print(
         f"\nDatarensning\n"
         f"------------\n"
-        f"Bilder före rensning:       {total_images}\n"
-        f"Extra dubblettfiler:         {duplicate_files}\n"
-        f"Etikettkonflikter:           {len(conflicting_groups)}\n"
-        f"Filer i etikettkonflikter:   {conflicting_files}\n"
-        f"Bilder efter rensning:       {cleaned_total}"
+        f"Bilder i originaldatasetet: {total_images}\n"
+        f"Exkluderade bilder:         {excluded_images}\n"
+        f"Bilder som granskades:      {included_images}\n"
+        f"Extra dubblettfiler:        {duplicate_files}\n"
+        f"Etikettkonflikter:          {len(conflicting_groups)}\n"
+        f"Filer i etikettkonflikter:  {conflicting_files}\n"
+        f"Bilder efter rensning:      {cleaned_total}"
     )
 
     print("\nNy klassfördelning:")
