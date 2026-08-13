@@ -39,6 +39,13 @@ TEST_RESULTS_PATH = os.path.join(RESULTS_DIR, "test_results.txt")
 CLASSIFICATION_REPORT_PATH = os.path.join(
     RESULTS_DIR, "classification_report.txt"
 )
+ROC_CURVE_PATH = os.path.join(RESULTS_DIR, "roc_curve.png")
+MISCLASSIFIED_IMAGES_PATH = os.path.join(
+    RESULTS_DIR, "misclassified_images.png"
+)
+ADVANCED_RESULTS_PATH = os.path.join(
+    RESULTS_DIR, "advanced_results.txt"
+)
 
 EXAMPLE_IMAGES_PATH = os.path.join(EDA_DIR, "example_images.png")
 DATASET_STATISTICS_PATH = os.path.join(EDA_DIR, "dataset_statistics.png")

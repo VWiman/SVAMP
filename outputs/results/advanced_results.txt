@@ -1,0 +1,8 @@
+AVANCERADE TESTRESULTAT
+=======================
+
+ROC AUC: 0.9841
+
+Missklassificerade bilder: 17
+Edible som predicted poisonous: 6
+Poisonous som predicted edible: 11
