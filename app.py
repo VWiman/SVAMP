@@ -27,67 +27,35 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay,
 )
 
-
-# ============================================================
-# Inställningar
-# ============================================================
-
-SEED = 42
-IMAGE_SIZE = (224, 224)
-BATCH_SIZE = 6
-
-TRAIN_DIR = "./dataset/train"
-VAL_DIR = "./dataset/val"
-TEST_DIR = "./dataset/test"
-
-
-# ============================================================
-# Output-mappar
-# ============================================================
-
-OUTPUT_DIR = "./outputs"
-RESULTS_DIR = os.path.join(OUTPUT_DIR, "results")
-MODEL_DIR = os.path.join(OUTPUT_DIR, "model")
-
-MODEL_PATH = os.path.join(MODEL_DIR, "mushroom_classifier.keras")
-ACCURACY_PLOT_PATH = os.path.join(RESULTS_DIR, "training_accuracy.png")
-LOSS_PLOT_PATH = os.path.join(RESULTS_DIR, "training_loss.png")
-CONFUSION_MATRIX_PATH = os.path.join(RESULTS_DIR, "confusion_matrix.png")
-TEST_RESULTS_PATH = os.path.join(RESULTS_DIR, "test_results.txt")
-CLASSIFICATION_REPORT_PATH = os.path.join(
-    RESULTS_DIR, "classification_report.txt"
+from config import (
+    SEED,
+    IMAGE_SIZE,
+    BATCH_SIZE,
+    TRAIN_DIR,
+    VAL_DIR,
+    TEST_DIR,
+    VALID_EXTENSIONS,
+    RESULTS_DIR,
+    MODEL_DIR,
+    MODEL_PATH,
+    ACCURACY_PLOT_PATH,
+    LOSS_PLOT_PATH,
+    CONFUSION_MATRIX_PATH,
+    TEST_RESULTS_PATH,
+    CLASSIFICATION_REPORT_PATH,
+    CLASS_NAMES,
+    PREDICTION_THRESHOLD,
+    HEAD_EPOCHS,
+    HEAD_LEARNING_RATE,
+    FINE_TUNE_EPOCHS,
+    FINE_TUNE_LAYERS,
+    FINE_TUNE_LEARNING_RATE,
 )
+
 
 # Skapa mapparna om de inte redan finns
 os.makedirs(RESULTS_DIR, exist_ok=True)
 os.makedirs(MODEL_DIR, exist_ok=True)
-
-
-# ============================================================
-# Klasser
-# ============================================================
-
-# Klassordning:
-# 0 = edible
-# 1 = poisonous
-CLASS_NAMES = ["edible", "poisonous"]
-
-# Gränsen mellan klasserna
-PREDICTION_THRESHOLD = 0.5
-
-
-# ============================================================
-# Träningsinställningar
-# ============================================================
-
-# Fas 1: Träna endast klassificeringsdelen
-HEAD_EPOCHS = 10
-HEAD_LEARNING_RATE = 1e-3
-
-# Fas 2: Fine-tuna de sista lagren i ResNet50V2
-FINE_TUNE_EPOCHS = 40
-FINE_TUNE_LAYERS = 30
-FINE_TUNE_LEARNING_RATE = 1e-5
 
 # För bättre reproducerbarhet
 tf.keras.utils.set_random_seed(SEED)
@@ -96,9 +64,6 @@ tf.keras.utils.set_random_seed(SEED)
 # ============================================================
 # Hjälpfunktion för att räkna bilder
 # ============================================================
-
-VALID_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".gif")
-
 
 def count_images(directory):
     count = 0
